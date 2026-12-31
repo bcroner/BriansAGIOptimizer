@@ -33,25 +33,16 @@
 
 Alignment: buckets 4 bytes, entries and records 16 bytes, path 4 bytes.
 
-### Difference from RZNAI_AGI.cpp
+### Same graph as RZNAI_AGI.cpp
 
-The builder does what `create_dict_entry` and `remove_dict_entry` are meant to
-do, not exactly what they do today. Running the C++ on small cases shows:
+The builder keeps the same graph as `create_dict_entry` and
+`remove_dict_entry` in [RZNAI_AGI](https://github.com/bcroner/RZNAI_AGI), and
+the graph engine finds the same paths as `executeBFS`.
 
-1. `create_dict_entry` stops at the first entry that is not smaller and
-   inserts *after* it. When two states share a bucket, their entries end up
-   mixed: learning (7,1), (14,1), (7,2) with a prime of 7 gives the chain
-   7, 14, 7. `executeBFS` stops at the end of the first run of a state, so it
-   never sees (7,2).
-2. For the same reason, learning a pair again can add a second entry and leave
-   the old one behind.
-3. (state 0, action 0) matches the bucket's sentinel, whose fields are 0. The
-   value is stored there and no search reads it.
-4. `remove_dict_entry` walks on while the state *or* the action matches, so it
-   can pass the entry it should remove.
-
-On a chain without these faults the engine and `executeBFS` agree on every
-path.
+This needs RZNAI_AGI at commit `91960b8` (2026-12-31) or later. Older versions
+could store chains out of order when two states shared a bucket, so
+`executeBFS` missed some paths. They could also keep an old copy of a relearned
+pair, lose (state 0, action 0), and fail to remove an entry.
 
 ## Graph builder
 
