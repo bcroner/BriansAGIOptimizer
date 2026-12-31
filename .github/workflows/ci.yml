@@ -1,0 +1,13 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y verilator g++ gcc-riscv64-unknown-elf
+      - run: make lint
+      - run: make graph
+      - run: make sw
+      - run: make isa
